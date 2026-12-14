@@ -16,6 +16,29 @@ const PORT = Number(process.env.PORT) || 3000;
 const ALLOWED_VOICES = ['Kore', 'Puck', 'Charon', 'Fenrir', 'Zephyr'] as const;
 type AllowedVoice = (typeof ALLOWED_VOICES)[number];
 
+// Retries a call when Gemini reports it is overloaded (503) or rate limited (429).
+// Waits 2s, 4s, 8s between attempts before giving up.
+async function withRetry<T>(fn: () => Promise<T>, tries = 4): Promise<T> {
+  let delay = 2000;
+  for (let i = 0; i < tries; i++) {
+    try {
+      return await fn();
+    } catch (err: any) {
+      const msg = String(err?.message ?? err);
+      const status = typeof err?.status === 'number' ? err.status : 0;
+      const retryable =
+        status === 503 ||
+        status === 429 ||
+        /503|UNAVAILABLE|429|high demand|overloaded/i.test(msg);
+      if (!retryable || i === tries - 1) throw err;
+      console.warn(`Gemini busy (attempt ${i + 1}/${tries}), retrying in ${delay / 1000}s...`);
+      await new Promise((r) => setTimeout(r, delay));
+      delay *= 2;
+    }
+  }
+  throw new Error('unreachable');
+}
+
 interface GeminiClients {
   ai: GoogleGenAI;
   ttsAi: GoogleGenAI;
@@ -379,7 +402,7 @@ async function startServer() {
         .filter(Boolean)
         .join('\n');
 
-      const response = await ai.models.generateContent({
+      const response = await withRetry(() => ai.models.generateContent({
         model: 'gemini-4-hydrogen',
         contents: {
           parts: [
@@ -455,7 +478,7 @@ async function startServer() {
             ],
           },
         },
-      });
+      }));
 
       const parsedText = (response.text ?? '').trim();
       if (!parsedText) {
@@ -511,13 +534,13 @@ async function startServer() {
         ? `Previous dialogue:\n${conversationHistory}\n\nLearner: ${userMessage.trim()}\n${personaProfile.displayName}:`
         : `Learner: ${userMessage.trim()}\n${personaProfile.displayName}:`;
 
-      const response = await ai.models.generateContent({
+      const response = await withRetry(() => ai.models.generateContent({
         model: 'gemini-4-hydrogen',
         contents: prompt,
         config: {
           systemInstruction,
         },
-      });
+      }));
 
       const reply = (response.text ?? '').trim();
       if (!reply) {
