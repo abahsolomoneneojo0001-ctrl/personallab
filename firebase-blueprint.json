@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated learner studio profile stored under their UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "SavedPersona": {
+      "title": "SavedPersona",
+      "description": "Saved educational AI persona profile created by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner UID matching request.auth.uid.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "roleTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "eraOrSetting": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "speakingStyle": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "recommendedVoice": {
+          "type": "string",
+          "enum": ["Kore", "Puck", "Charon", "Fenrir", "Zephyr"],
+          "maxLength": 20
+        },
+        "voiceStylePrompt": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "greetingLine": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "portraitRef": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "roleTitle",
+        "eraOrSetting",
+        "speakingStyle",
+        "recommendedVoice",
+        "voiceStylePrompt",
+        "greetingLine",
+        "portraitRef",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ResearchReport": {
+      "title": "ResearchReport",
+      "description": "Deep Research report saved by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "completed", "failed"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "topic", "summary", "status", "createdAt", "updatedAt"]
+    },
+    "SvgLayerProject": {
+      "title": "SvgLayerProject",
+      "description": "Editable layered SVG project saved by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "prompt": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "svgMarkup": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "prompt", "svgMarkup", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profiles keyed by UID."
+    },
+    "/personas/{personaId}": {
+      "schema": { "$ref": "#/entities/SavedPersona" },
+      "description": "User-owned saved AI personas."
+    },
+    "/researchReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ResearchReport" },
+      "description": "User-owned Deep Research reports."
+    },
+    "/svgProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/SvgLayerProject" },
+      "description": "User-owned editable SVG layer projects."
+    }
+  }
+}
