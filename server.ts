@@ -809,7 +809,7 @@ async function startServer() {
       const cleanDuration =
         typeof duration === 'string' && /^(?:[3-9]|1[0-5])s$/.test(duration) ? duration : '5s';
 
-      const { ai } = ensureClients();
+      const { imageBetaAi: ai } = ensureClients();
 
       const inputPayload =
         typeof imageBase64 === 'string' && imageBase64.trim()
